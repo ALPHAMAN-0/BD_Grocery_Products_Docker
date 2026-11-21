@@ -1,0 +1,70 @@
+# Local product search: Postgres + OpenSearch, filled by the indexer from the store CSVs.
+#
+#   docker compose up -d                 start everything; the indexer runs once and exits
+#   docker compose run --rm indexer      index again
+#   docker compose build                 rebuild the indexer with the latest CSVs from BD_Products_CSV
+#   docker compose down                  stop (add -v to also delete the data)
+#
+# For local use only: OpenSearch runs without login, and both ports listen on 127.0.0.1 only.
+
+name: bd-grocery-products
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: search
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-search}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U search -d products"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.0
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      - "127.0.0.1:${OPENSEARCH_PORT:-9200}:9200"
+    volumes:
+      - osdata:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  indexer:
+    image: siam001/bd-products-indexer:latest
+    pull_policy: missing        # use the image from Docker Hub unless you build your own
+    build:
+      context: .
+      dockerfile: indexer/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://search:${POSTGRES_PASSWORD:-search}@postgres:5432/products
+      OPENSEARCH_URL: http://opensearch:9200
+    depends_on:
+      postgres:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pgdata:
+  osdata:
