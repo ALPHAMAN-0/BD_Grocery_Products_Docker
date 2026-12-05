@@ -1,22 +1,32 @@
-# Documentation: BD Grocery Products Docker Search Stack
+# BD Grocery Products Docker: documentation
 
-This folder describes how the stack is built, why it is built that way, and which requirements it covers. It was reconstructed from the code on 2026-12-05. The main project guide is [../README.md](../README.md).
+BD Grocery Products Docker is a local search stack for about 42,000 grocery and pharmacy products from four stores in Bangladesh. Docker Compose runs Postgres, OpenSearch and a one-shot Python indexer. The main technology is Postgres 18 with OpenSearch 3.10 and Python 3.14. The project guide for users is the [README](../README.md) at the top of the repository.
 
-## What is in this folder
+## The five pillars
 
-| Folder or file | Holds |
-|---|---|
-| [architecture/README.md](architecture/README.md) | Architecture overview in the arc42 format (12 sections) |
-| [adr/README.md](adr/README.md) | Architecture Decision Records: why key choices were made |
-| [adr/template.md](adr/template.md) | Blank template for a new ADR |
-| [requirements/traceability-matrix.md](requirements/traceability-matrix.md) | Requirements mapped to design, code and tests |
+| # | Pillar | What it answers | Start here |
+|---|--------|-----------------|------------|
+| 1 | Docs as Code | How these docs are written, reviewed and kept current | [01-docs-as-code](01-docs-as-code/README.md) |
+| 2 | arc42 | The whole architecture, in 12 standard sections | [02-arc42](02-arc42/README.md) |
+| 3 | C4 model | Architecture diagrams: context, containers, components, code | [03-c4-model](03-c4-model/README.md) |
+| 4 | ADR (MADR) | Why each significant technical decision was made | [04-adr](04-adr/README.md) |
+| 5 | RTM | Requirement, design, code and test, and the gaps | [05-rtm](05-rtm/README.md) |
 
-## Docs as code
+## Where to start
 
-These rules apply to every change in this repository:
+| You are | Read |
+|---------|------|
+| New to the project | [arc42 section 1, Introduction](02-arc42/01-introduction-and-goals.md), then [C4 Level 1](03-c4-model/01-system-context.md) and [Level 2](03-c4-model/02-container.md) |
+| About to change the code | [Docs as Code guide](01-docs-as-code/README.md) and the [ADR index](04-adr/README.md) |
+| Reviewing or testing | [Traceability matrix](05-rtm/README.md) |
+| Running or deploying it | [arc42 section 7, Deployment view](02-arc42/07-deployment-view.md) |
 
-- Docs live in the repository next to the code. They are Markdown files with Mermaid diagrams, which GitHub renders.
-- A change to the code and the docs that describe it go in the same pull request.
-- A new architectural decision gets a new ADR. Never rewrite an accepted ADR. Supersede it with a new one and mark the old one as superseded.
-- Every new requirement gets a row in the traceability matrix.
-- Diagrams are Mermaid code blocks, so they can be reviewed as text.
+## Other documentation
+
+- [../README.md](../README.md): the project guide for users (quick start, searching, configuration and troubleshooting). It is outside this folder and was not changed by this documentation.
+
+## Status
+
+| Generated | Commit | Scope |
+|-----------|--------|-------|
+| 2026-12-06 | `60fcd21` | Whole repository. Migrated from the 2026-12-05 layout (arc42 in `architecture/`, ADRs in `adr/`, RTM in `requirements/`). ADR-0007 added; ADR-0001 rewritten; RTM rows FR-11, FR-12 and NFR-07 to NFR-09 added |
